@@ -1,0 +1,33 @@
+{
+  "name": "delivery-desk",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "tsc --noEmit && tsc -p tsconfig.server.json && vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "start": "node --disable-warning=ExperimentalWarning --experimental-strip-types --env-file-if-exists=.env server/index.ts",
+    "dev:demo": "vite --host 127.0.0.1 --mode demo",
+    "test:server": "node --disable-warning=ExperimentalWarning --experimental-strip-types --test server/test/*.test.ts",
+    "demo:repo": "node demo/create-repo.mjs"
+  },
+  "dependencies": {
+    "fastify": "^5.12.8",
+    "lucide-react": "^0.468.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "react-markdown": "^10.1.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "typescript": "~5.8.3",
+    "vite": "^6.3.5"
+  },
+  "engines": {
+    "node": ">=22.17.0"
+  }
+}

@@ -1,0 +1,110 @@
+diff --git a/index.html b/index.html
+index 9aa2384..8a8e2e6 100644
+--- a/index.html
++++ b/index.html
+@@ -12,6 +12,11 @@
+         <label>标题 <input id="title" required></label>
+         <button>新增</button>
+       </form>
++      <div id="filters" role="group" aria-label="按完成状态筛选">
++        <label><input type="radio" name="filter" value="all" checked> 全部</label>
++        <label><input type="radio" name="filter" value="active"> 未完成</label>
++        <label><input type="radio" name="filter" value="done"> 已完成</label>
++      </div>
+       <ul id="todos"></ul>
+     </main>
+     <script type="module" src="/src/main.js"></script>
+diff --git a/src/main.js b/src/main.js
+index 25ff689..5a2d291 100644
+--- a/src/main.js
++++ b/src/main.js
+@@ -1,12 +1,14 @@
+-import { addTodo, startingTodos, toggleTodo } from "./todos.js";
++import { addTodo, filterTodos, startingTodos, toggleTodo } from "./todos.js";
+ 
+ let todos = startingTodos;
++let filter = "all";
+ const list = document.querySelector("#todos");
+ const input = document.querySelector("#title");
++const filterInputs = document.querySelectorAll('input[name="filter"]');
+ 
+ function render() {
+   list.replaceChildren(
+-    ...todos.map((todo) => {
++    ...filterTodos(todos, filter).map((todo) => {
+       const item = document.createElement("li");
+       const label = document.createElement("label");
+       const checkbox = document.createElement("input");
+@@ -22,6 +24,12 @@ function render() {
+     }),
+   );
+ }
++filterInputs.forEach((radio) => {
++  radio.addEventListener("change", () => {
++    filter = radio.value;
++    render();
++  });
++});
+ document.querySelector("#new-todo").addEventListener("submit", (event) => {
+   event.preventDefault();
+   todos = addTodo(todos, input.value);
+diff --git a/src/todos.js b/src/todos.js
+index 23ee2e6..b6ede99 100644
+--- a/src/todos.js
++++ b/src/todos.js
+@@ -14,3 +14,15 @@ export function addTodo(todos, title) {
+   const id = Math.max(0, ...todos.map((todo) => todo.id)) + 1;
+   return [...todos, { id, title, done: false }];
+ }
++
++export function filterTodos(todos, filter) {
++  switch (filter) {
++    case "active":
++      return todos.filter((todo) => todo.done === false);
++    case "done":
++      return todos.filter((todo) => todo.done === true);
++    case "all":
++    default:
++      return todos.slice();
++  }
++}
+diff --git a/test/todos.test.js b/test/todos.test.js
+index f736ece..c2c219c 100644
+--- a/test/todos.test.js
++++ b/test/todos.test.js
+@@ -1,6 +1,11 @@
+ import assert from "node:assert/strict";
+ import { test } from "node:test";
+-import { addTodo, startingTodos, toggleTodo } from "../src/todos.js";
++import {
++  addTodo,
++  filterTodos,
++  startingTodos,
++  toggleTodo,
++} from "../src/todos.js";
+ 
+ test("切换完成状态并保留其他事项", () => {
+   const next = toggleTodo(startingTodos, 2);
+@@ -16,3 +21,22 @@ test("新增事项初始为未完成", () => {
+     done: false,
+   });
+ });
++
++test("按完成状态筛选且不修改原数组", () => {
++  const active = filterTodos(startingTodos, "active");
++  const done = filterTodos(startingTodos, "done");
++  const all = filterTodos(startingTodos, "all");
++
++  assert.deepEqual(active, [startingTodos[1], startingTodos[2]]);
++  assert.deepEqual(done, [startingTodos[0]]);
++  assert.deepEqual(all, startingTodos);
++  assert.deepEqual(filterTodos(startingTodos, "unknown"), startingTodos);
++
++  assert.notEqual(active, startingTodos);
++  assert.notEqual(done, startingTodos);
++
++  assert.equal(startingTodos.length, 3);
++  assert.equal(startingTodos[0].done, true);
++  assert.equal(startingTodos[1].done, false);
++  assert.equal(startingTodos[2].done, false);
++});

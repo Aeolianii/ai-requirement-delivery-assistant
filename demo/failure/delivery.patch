@@ -1,0 +1,51 @@
+diff --git a/src/todos.js b/src/todos.js
+index 23ee2e6..9addb1c 100644
+--- a/src/todos.js
++++ b/src/todos.js
+@@ -11,6 +11,10 @@ export function toggleTodo(todos, id) {
+ }
+ 
+ export function addTodo(todos, title) {
++  const normalizedTitle = String(title).trim();
++  if (normalizedTitle === "") {
++    return todos;
++  }
+   const id = Math.max(0, ...todos.map((todo) => todo.id)) + 1;
+-  return [...todos, { id, title, done: false }];
++  return [...todos, { id, title: normalizedTitle, done: false }];
+ }
+diff --git a/test/todos.test.js b/test/todos.test.js
+index f736ece..445d4f9 100644
+--- a/test/todos.test.js
++++ b/test/todos.test.js
+@@ -16,3 +16,30 @@ test("新增事项初始为未完成", () => {
+     done: false,
+   });
+ });
++
++test("新增时去除标题首尾空格并保留中间空格", () => {
++  const next = addTodo(startingTodos, "  写 报告  ");
++  assert.deepEqual(next.at(-1), {
++    id: 4,
++    title: "写 报告",
++    done: false,
++  });
++  assert.equal(next.length, startingTodos.length + 1);
++  assert.equal(startingTodos.length, 3);
++  assert.deepEqual(
++    startingTodos.map((todo) => todo.title),
++    ["整理待办", "复习验收标准", "准备演示素材"],
++  );
++});
++
++test("新增时保留中间连续空格", () => {
++  const next = addTodo(startingTodos, "写  报告");
++  assert.equal(next.at(-1).title, "写  报告");
++  assert.equal(next.at(-1).id, 4);
++});
++
++test("纯空白标题不新增事项", () => {
++  const next = addTodo(startingTodos, "   \t ");
++  assert.equal(next.length, startingTodos.length);
++  assert.ok(next.every((todo) => todo.title.trim() !== ""));
++});
